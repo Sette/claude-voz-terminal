@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Abre o Claude Code com voz: ditado nativo (/voice, segure Espaço) e as respostas faladas.
+# Os hooks e o idioma vêm do settings.json deste projeto, só nesta sessão: o ~/.claude
+# não muda, e as outras sessões (app, terminal comum) continuam mudas.
+set -euo pipefail
+
+DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+export CLAUDE_FALA_DIR="$DIR"
+export CLAUDE_FALA_PY="${CLAUDE_FALA_PY:-$HOME/.local/share/claude-voz/kokoro-venv/bin/python}"
+[[ -x "$CLAUDE_FALA_PY" ]] || CLAUDE_FALA_PY="$(command -v python3)"
+
+# claude-fala modo [falar|apertar|alternar]: a chave do mãos livres (vale na hora, em todas as sessões)
+if [[ "${1:-}" == "modo" ]]; then
+  shift
+  exec "$CLAUDE_FALA_PY" -I "$DIR/sessao.py" modo "$@"
+fi
+
+exec "$CLAUDE_FALA_PY" -I "$DIR/sessao.py" run -- claude --settings "$DIR/settings.json" --append-system-prompt-file "$DIR/prompt.md" "$@"
